@@ -22,13 +22,18 @@ php app/console.php db:check
 
 `NAMA_USER_PG` adalah placeholder akun PostgreSQL existing Anda. Ganti sesuai akun yang dipakai; `psql` akan meminta password jika autentikasi server memerlukannya. Jangan menaruh password pada command line.
 
-**Khusus fresh import yang password login demonya belum diketahui:** pastikan `DB_NAME` menunjuk database baru tersebut, kemudian jalankan sekali:
+Untuk akun default yang passwordnya Anda tentukan sendiri, isi konfigurasi berikut pada `.env`. Password pada contoh sengaja kosong: **isi masing-masing secara privat, minimal 12 karakter**, sebelum membuka situs.
 
-```bash
-php app/console.php demo:reset
+```ini
+APP_ENV=local
+DEMO_ACCOUNTS_ENABLED=true
+DEFAULT_OWNER_USERNAME=owner_sim_01
+DEFAULT_OWNER_PASSWORD=
+DEFAULT_CASHIER_USERNAME=kasir_sim_01
+DEFAULT_CASHIER_PASSWORD=
 ```
 
-Perintah ini merotasi password **semua akun simulasi** yang namanya cocok dengan pola owner/kasir. CLI hanya menampilkan lokasi file privat tempat password acak disimpan, bukan passwordnya. Baca file tersebut secara lokal, simpan informasi login dengan aman, lalu hapus file itu. Jangan menjalankan reset jika akun existing sudah bisa dipakai.
+Saat halaman aplikasi pertama dibuka, dua akun tersebut dibuat atau password akun impor dengan username yang sama disinkronkan **sekali**. Tidak perlu menjalankan command reset untuk demo normal. Pada database existing, pahami bahwa pengaktifan pertama fitur ini mengganti password dua akun yang dipilih. Gunakan database demo yang tepat.
 
 Jalankan situs:
 
@@ -151,7 +156,7 @@ APP_URL=http://127.0.0.1:8000
 - Untuk SQL bawaan ini, gunakan **`DB_SCHEMA=teh_sari`**; tabel tidak ditempatkan di schema public.
 - `APP_URL` disamakan dengan alamat akses, termasuk HTTP/HTTPS. Port layanan web tetap ditentukan oleh perintah `php -S`.
 - `APP_NAME` mengatur nama pada layout. Pertahankan `APP_TIMEZONE=Asia/Jakarta` agar tanggal sesuai WIB. `APP_DEBUG` mengatur rincian diagnostik koneksi pada log, bukan membuka password atau stack trace ke halaman.
-- `SESSION_TIMEOUT` opsional dengan default 1800 detik. `APP_ENV` ada pada contoh konfigurasi, tetapi saat ini tidak memilih konfigurasi runtime atau mengamankan deployment secara otomatis.
+- `SESSION_TIMEOUT` opsional dengan default 1800 detik. `APP_ENV=local` adalah syarat inisialisasi akun default. Pada `production` maupun nilai lain, fitur otomatis selalu nonaktif, sekalipun flag demo bernilai true.
 - Nilai environment proses yang sudah diset mengungguli `.env`. Gunakan kutip berpasangan untuk nilai yang memerlukan kutip; berkas ini dibaca aplikasi dan tidak perlu dijalankan sebagai shell script.
 
 Periksa koneksi tanpa mengubah data:
@@ -179,24 +184,39 @@ GRANT USAGE, SELECT
 
 Fungsi trigger memakai hak pemanggil. Bila kebijakan server telah mencabut izin eksekusi bawaan fungsi, pengelola perlu memastikan izin EXECUTE pada fungsi terkait tersedia. Runtime tidak memerlukan hak membuat schema, membuat role, atau mengubah struktur tabel.
 
-### 6. Siapkan login setelah fresh import
+### 6. Akun default dari .env: inisialisasi satu kali
 
-Dump menyimpan **hash**, bukan password plaintext. Password login tidak dapat diketahui dari hash atau diasumsikan sebagai password PostgreSQL.
+Dump menyimpan hash, bukan password plaintext. Gunakan lima konfigurasi berikut agar password login demo diketahui tanpa menebak hash atau menjalankan reset setiap startup:
 
-Jika password demo belum diketahui, pastikan koneksi mengarah ke database baru yang tepat lalu jalankan:
+| Key | Nilai/penggunaan |
+|---|---|
+| `DEMO_ACCOUNTS_ENABLED` | Default false pada contoh. Set true secara eksplisit hanya untuk demo lokal. |
+| `DEFAULT_OWNER_USERNAME` | Username owner; contoh menggunakan owner_sim_01 yang tersedia dalam SQL. |
+| `DEFAULT_OWNER_PASSWORD` | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir. |
+| `DEFAULT_CASHIER_USERNAME` | Username kasir yang berbeda dari owner; contoh kasir_sim_01. |
+| `DEFAULT_CASHIER_PASSWORD` | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir. |
+
+Bila hashing memakai fallback Bcrypt, password maksimal 72 byte. Username maksimal 50 karakter. Jangan menyalin secret ke `.env.example`, Git, ZIP, HTML atau log. `.env.example` sengaja tidak membawa password siap pakai.
+
+Dengan `APP_ENV=local` dan flag true, **request halaman aplikasi pertama** memulai transaksi inisialisasi. Username baru dibuat di tabel pengguna; akun hasil import dengan username yang sama memakai ID/nama yang lama dan menerima hash password dari konfigurasi. Owner memperoleh keanggotaan owner sekaligus kasir; kasir hanya kasir. Akun lama/transaksi tidak dihapus.
+
+Penanda selesai disimpan pada `audit_log`, sehingga jumlah tabel tetap 15 dan SQL bawaan tidak perlu diubah atau dimigrasikan. Advisory lock PostgreSQL dan row lock membuat request pertama yang bersamaan tetap menghasilkan satu inisialisasi. Penanda hanya mencatat ID/username, tidak password atau hash. Request sesudahnya membaca penanda tanpa menghitung hash atau menyinkronkan password lagi.
+
+**Restart server tidak mereset password.** Password yang diubah melalui halaman Pengguna tetap berlaku. Mengganti username/password pada `.env` sesudah inisialisasi juga tidak langsung mengubah akun. Jika penanda ikut dalam backup/restore database, status sudah diinisialisasi ikut dipertahankan.
+
+Jika konfigurasi awal kosong/tidak valid, proses ditolak tanpa membuat akun kosong atau menulis penanda. Akun existing yang nonaktif tidak otomatis diaktifkan. Username kasir yang sudah menjadi owner juga ditolak; pilih username lain agar hak owner lama tidak dihapus.
+
+#### Menerapkan ulang konfigurasi secara sengaja
+
+Hanya jika benar-benar ingin menerapkan ulang dua akun dari `.env`, periksa `DB_NAME`, isi konfigurasi lengkap, dan jalankan pada lingkungan local/demo:
 
 ```bash
-php app/console.php demo:reset
+php app/console.php demo:reinitialize --confirm
 ```
 
-Perintah tersebut:
+Setelah mengedit konfigurasi, mulai ulang server PHP agar memakai konfigurasi terbaru. Restart biasa tetap tidak melakukan reset. Tanpa `--confirm`, operasi ditolak. Perintah juga ditolak pada production atau ketika demo accounts dinonaktifkan. Ini mengganti password dua akun yang sedang dikonfigurasi dan mencatat audit. Bila username diganti, akun baru dibuat; akun lama serta transaksi tetap ada. Tidak ada password yang dicetak ke terminal.
 
-1. Memilih seluruh akun berpola `owner_sim_XX` atau `kasir_sim_XX` yang tersedia.
-2. Menghasilkan password acak dan menyimpan hash Argon2id, dengan fallback Bcrypt.
-3. Menulis informasi login ke file temporary privat: direktori 0700 dan file 0600.
-4. Menampilkan **lokasi file saja**. Buka file secara lokal dengan akun OS yang menjalankan perintah, simpan informasi login aman, kemudian hapus file tersebut.
-
-Reset hanya berjalan saat CLI ini dipanggil secara eksplisit. Menyalakan situs tidak mereset password. Hindari menjalankannya pada database existing yang sudah berfungsi, karena seluruh password akun simulasi yang cocok akan berganti. Reset juga tidak mengubah status aktif atau keanggotaan role akun.
+Untuk penggunaan sehari-hari cukup jalankan server lalu login memakai kredensial yang sudah diinisialisasi. Anda dapat menonaktifkan flag setelah inisialisasi; akun tetap berada di database. Jika fitur otomatis dinonaktifkan sejak awal dan password akun simulasi belum diketahui, CLI lama `php app/console.php demo:reset` tetap tersedia sebagai alternatif eksplisit: ia merotasi semua akun berpola owner_sim_XX/kasir_sim_XX dan hanya menampilkan lokasi file privat hasilnya. Operasi alternatif ini tidak dibutuhkan pada workflow akun default dari `.env`.
 
 ### 7. Jalankan web
 
@@ -228,12 +248,12 @@ Perintah biasa tanpa worker tetap dapat digunakan. Untuk tiga akun kasir sekalig
 | Akun Owner aplikasi | Login web, POS dan pesanan, dashboard, seluruh modul manajemen, laporan/CSV, serta reset password pengguna. |
 | Akun Kasir aplikasi | Login web, POS, serta baca/edit/cancel/checkout pesanan miliknya sesuai status. Tidak dapat membuka modul owner atau draft kasir lain. |
 
-Username yang terdapat pada SQL bawaan dan dapat dipakai untuk demo setelah passwordnya diketahui atau direset:
+Contoh username dalam SQL bawaan yang dapat digunakan pada konfigurasi akun default:
 
 - Owner: **`owner_sim_01`**.
 - Tiga kasir: **`kasir_sim_01`**, **`kasir_sim_02`**, **`kasir_sim_03`**.
 
-Dump juga memuat akun simulasi tambahan sampai nomor 05. Hak akses dibaca dari tabel owner dan kasir, bukan role string pada browser; satu akun boleh menjadi keduanya. Owner utama memiliki keanggotaan yang overlap. Akun harus aktif agar dapat login.
+Default dari `.env` hanya menginisialisasi dua akun yang dipilih, bukan seluruh akun seed. Kasir kedua/ketiga pada dump tetap memerlukan password yang sudah diketahui atau diatur ulang oleh owner. Dump juga memuat akun simulasi tambahan sampai nomor 05. Hak akses dibaca dari tabel owner dan kasir, bukan role string pada browser; satu akun boleh menjadi keduanya. Owner utama memiliki keanggotaan yang overlap. Akun harus aktif agar dapat login.
 
 ## Panduan pemakaian
 
@@ -276,7 +296,7 @@ Gunakan mutasi stok melalui aplikasi agar perubahan memiliki ledger. Estimasi pe
 | `permission denied` pada schema/tabel/sequence | Gunakan akun pengimpor atau minta pemilik objek memberikan izin yang sesuai pada role existing, seperti contoh di atas. Menjadikan akun superuser bukan langkah perbaikan runtime yang diperlukan. |
 | Import menyebut objek sudah ada | Database/schema tujuan kemungkinan tidak kosong atau import sebelumnya terhenti. Backup dan periksa isinya; gunakan database kosong terpisah, bukan perintah penghapusan otomatis. |
 | Port 8000 sudah dipakai | Hentikan server demo yang Anda miliki atau pilih port lain. Ubah angka pada `php -S` dan sesuaikan `APP_URL`; `DB_PORT` adalah port PostgreSQL, bukan port web. |
-| Login gagal setelah import | Hash pada dump bukan password yang diketahui. Gunakan CLI `demo:reset` hanya pada DB yang tepat bila password tidak diketahui. DB_USER bukan username login web. Jika percobaan gagal berulang, tunggu cooldown login. |
+| Login gagal setelah import | Pastikan APP_ENV=local, flag demo true dan kedua konfigurasi akun lengkap. Setelah penanda pertama tersimpan, perubahan `.env` diabaikan sampai `demo:reinitialize --confirm` dijalankan secara sengaja. DB_USER bukan username login web. Jika percobaan gagal berulang, tunggu cooldown login. |
 | Session/CSRF kedaluwarsa atau kembali ke login | Pakai host yang konsisten, izinkan cookie dan login kembali setelah timeout. Untuk demo HTTP, gunakan APP_URL berawalan HTTP; pengaturan HTTPS mengaktifkan cookie Secure. Muat ulang form sebelum mencoba lagi. |
 | Direktori runtime tidak bisa dibuat/ditulis | Jalankan PHP dengan akun OS yang mempunyai akses ke temporary sistem. Direktori aplikasi harus privat; jangan membuka izinnya menjadi 777 atau menaruh session/kredensial di public. |
 | CSS/JS 404 atau tampilan tidak interaktif | Jalankan perintah dari root clean dengan `-t public public/router.php`. Buka URL root, bukan menambahkan nama folder atau public pada URL. Pastikan `public/assets/` lengkap, JavaScript aktif, lalu muat ulang cache browser. |
@@ -289,6 +309,6 @@ Gunakan mutasi stok melalui aplikasi agar perubahan memiliki ledger. Estimasi pe
 - Query memakai PDO prepared statements/bound parameters; tabel/kolom dinamis berasal dari allowlist. Output tak tepercaya di-escape, mutasi POST memakai CSRF, dan akses owner/kepemilikan order diperiksa server. Login memakai hash password, regenerasi session dan pembatasan percobaan gagal.
 - QRIS hanya **pencatatan pembayaran yang dikonfirmasi manual**. Tidak ada gateway atau verifikasi otomatis provider. Aplikasi tidak dapat mengetahui pesanan fisik yang tidak pernah diinput operator; rekonsiliasi stok tetap memerlukan opname.
 - `php -S` hanya untuk development/demo lokal. Untuk akses publik, gunakan web server production ber-HTTPS dengan **document root `public/`**, akun OS/DB berizin sesuai kebutuhan, dan konfigurasi session yang sesuai HTTPS.
-- README ini dibuat melalui audit source/SQL dan pemeriksaan versi/extension CLI. Pada pekerjaan README ini tidak dilakukan import SQL, reset password, atau pengujian terhadap database pribadi. Perintah native, login dan alur transaksi telah dijalankan pada fixture PostgreSQL terpisah dalam verifikasi pengembangan sebelumnya; itu bukan klaim bahwa koneksi PostgreSQL Anda sudah dikonfigurasi.
+- Fitur akun default telah diuji pada fixture PostgreSQL terpisah: akun impor dan baru, request pertama paralel, password pengguna setelah restart, mode production/disabled, rollback, serta penerapan ulang eksplisit. Regresi login, checkout, stok dan transaksi lama juga dijalankan. Database pribadi tidak diakses atau diubah; koneksi PostgreSQL Anda tetap perlu dikonfigurasi sendiri.
 
-Tidak ditemukan blocker pada prosedur inisialisasi akun: CLI yang diperlukan memang tersedia. Koneksi PostgreSQL, hak akses, dan informasi login lokal tetap perlu disiapkan pemilik instalasi.
+Inisialisasi akun default terintegrasi melalui bootstrap request web; command CLI hanya untuk penerapan ulang yang disengaja atau pemeliharaan. Koneksi PostgreSQL, hak akses, dan informasi login lokal tetap perlu disiapkan pemilik instalasi.

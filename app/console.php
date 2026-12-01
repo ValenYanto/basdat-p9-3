@@ -14,13 +14,22 @@ use App\Support\HttpException;
 use App\Support\Runtime;
 
 $command = $argv[1] ?? '';
-if (!in_array($command, ['db:check', 'demo:reset'], true)) {
+if (!in_array($command, ['db:check', 'demo:reset', 'demo:reinitialize'], true)) {
     echo "php app/console.php db:check\nphp app/console.php demo:reset\n";
+    echo "php app/console.php demo:reinitialize --confirm\n";
     exit($command === '' ? 0 : 1);
 }
 
 $file = null;
 try {
+    if ($command === 'demo:reinitialize') {
+        if (!in_array('--confirm', $argv, true)) {
+            throw new HttpException(400, 'Tambahkan --confirm untuk menerapkan ulang dua akun default dari .env.');
+        }
+        (new App\Services\DefaultAccountsService())->reinitialize();
+        echo "Dua akun default diterapkan ulang dari konfigurasi lokal. Password tidak ditampilkan.\n";
+        exit();
+    }
     $repository = new Repository();
     if ($command === 'db:check') {
         $schema = env('DB_SCHEMA', 'teh_sari');

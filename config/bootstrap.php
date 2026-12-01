@@ -48,6 +48,12 @@ function env(string $key, string $default = ''): string
     return $value === false ? $default : $value;
 }
 
+/** Web entry calls this inside its exception handler; CLI checks stay read-only. */
+function initializeDefaultAccounts(): void
+{
+    (new App\Services\DefaultAccountsService())->initializeIfEnabled();
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

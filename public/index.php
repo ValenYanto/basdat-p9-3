@@ -53,6 +53,7 @@ try {
     if ($requestMethod === 'POST') {
         Security::csrf($data);
     }
+    initializeDefaultAccounts();
     $authService = new AuthService();
     $user = $authService->user();
     // Authentication routes.
