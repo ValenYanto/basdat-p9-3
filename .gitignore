@@ -1,0 +1,10 @@
+.env
+*.env
+.local/*
+!.local/.gitkeep
+vendor/
+node_modules/
+*.log
+dist/
+!docs/evidence/*.log
+!docs/baseline/*.log

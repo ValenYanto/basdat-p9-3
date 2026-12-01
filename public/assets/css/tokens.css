@@ -1,0 +1,42 @@
+:root {
+    /* Brand palette and surfaces. */
+    --canvas: #f7f8f4;
+    --surface: #ffffff;
+    --surface-soft: #f0f3ed;
+    --forest: #194b38;
+    --forest-deep: #123d2d;
+    --leaf: #287657;
+    --warm: #c8a46b;
+    --ink: #1c2721;
+    --muted: #5d6d62;
+    --border: #dee5dc;
+    --danger: #b44445;
+    --danger-soft: #fff2f0;
+    --positive-soft: #eaf3ea;
+    /* Shape, elevation and layout. */
+    --radius: 16px;
+    --radius-control: 10px;
+    --shadow: 0 8px 30px rgb(21 58 40 / 4%);
+    --shadow-dialog: 0 24px 80px rgb(9 36 23 / 22%);
+    --sidebar: 248px;
+    /* Spacing and motion. */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --duration: 160ms;
+    /* Typography and document defaults. */
+    --font-ui:
+        Inter, 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', sans-serif;
+    color-scheme: light;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--canvas);
+    font-synthesis: none;
+}
