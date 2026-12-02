@@ -45,14 +45,14 @@ Buka **http://127.0.0.1:8000**. Panduan lengkap dari database belum tersedia ada
 
 ## Persyaratan sistem
 
-| Kebutuhan | Keterangan |
-|---|---|
-| PHP CLI | Target proyek PHP **8.3+**. Runtime yang benar-benar telah dipakai pada verifikasi pengembangan sebelumnya adalah **8.5.4**; binary 8.3 belum diuji terpisah. |
-| Extension PHP | `PDO`, `pdo_pgsql`, dan `mbstring`; modul standar `session`, `json`, `ctype`, `hash`, dan PCRE juga harus tersedia. |
-| PostgreSQL | Target **14+**; dump dibuat dengan PostgreSQL **16.15** dan telah digunakan pada versi tersebut dalam verifikasi sebelumnya. |
-| Alat import | `psql` atau pgAdmin Query Tool. `psql` tidak diperlukan untuk request web setelah database siap. |
-| Browser | Browser modern dengan JavaScript dan cookie aktif untuk keranjang, dialog, drawer, dan navigasi interaktif. |
-| Izin penyimpanan | Akun OS yang menjalankan PHP harus dapat membuat direktori temporary privat untuk session dan log. |
+| Kebutuhan        | Keterangan                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PHP CLI          | Target proyek PHP **8.3+**. Runtime yang benar-benar telah dipakai pada verifikasi pengembangan sebelumnya adalah **8.5.4**; binary 8.3 belum diuji terpisah. |
+| Extension PHP    | `PDO`, `pdo_pgsql`, dan `mbstring`; modul standar `session`, `json`, `ctype`, `hash`, dan PCRE juga harus tersedia.                                           |
+| PostgreSQL       | Target **14+**; dump dibuat dengan PostgreSQL **16.15** dan telah digunakan pada versi tersebut dalam verifikasi sebelumnya.                                  |
+| Alat import      | `psql` atau pgAdmin Query Tool. `psql` tidak diperlukan untuk request web setelah database siap.                                                              |
+| Browser          | Browser modern dengan JavaScript dan cookie aktif untuk keranjang, dialog, drawer, dan navigasi interaktif.                                                   |
+| Izin penyimpanan | Akun OS yang menjalankan PHP harus dapat membuat direktori temporary privat untuk session dan log.                                                            |
 
 Periksa PHP yang benar-benar digunakan oleh terminal:
 
@@ -188,13 +188,13 @@ Fungsi trigger memakai hak pemanggil. Bila kebijakan server telah mencabut izin 
 
 Dump menyimpan hash, bukan password plaintext. Gunakan lima konfigurasi berikut agar password login demo diketahui tanpa menebak hash atau menjalankan reset setiap startup:
 
-| Key | Nilai/penggunaan |
-|---|---|
-| `DEMO_ACCOUNTS_ENABLED` | Default false pada contoh. Set true secara eksplisit hanya untuk demo lokal. |
-| `DEFAULT_OWNER_USERNAME` | Username owner; contoh menggunakan owner_sim_01 yang tersedia dalam SQL. |
-| `DEFAULT_OWNER_PASSWORD` | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir. |
-| `DEFAULT_CASHIER_USERNAME` | Username kasir yang berbeda dari owner; contoh kasir_sim_01. |
-| `DEFAULT_CASHIER_PASSWORD` | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir. |
+| Key                        | Nilai/penggunaan                                                             |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `DEMO_ACCOUNTS_ENABLED`    | Default false pada contoh. Set true secara eksplisit hanya untuk demo lokal. |
+| `DEFAULT_OWNER_USERNAME`   | Username owner; contoh menggunakan owner_sim_01 yang tersedia dalam SQL.     |
+| `DEFAULT_OWNER_PASSWORD`   | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir.                |
+| `DEFAULT_CASHIER_USERNAME` | Username kasir yang berbeda dari owner; contoh kasir_sim_01.                 |
+| `DEFAULT_CASHIER_PASSWORD` | Isi password pribadi, 12–128 karakter tanpa spasi awal/akhir.                |
 
 Bila hashing memakai fallback Bcrypt, password maksimal 72 byte. Username maksimal 50 karakter. Jangan menyalin secret ke `.env.example`, Git, ZIP, HTML atau log. `.env.example` sengaja tidak membawa password siap pakai.
 
@@ -242,10 +242,10 @@ Perintah biasa tanpa worker tetap dapat digunakan. Untuk tiga akun kasir sekalig
 
 ## Akun dan hak akses
 
-| Jenis akun | Fungsi |
-|---|---|
-| Akun PostgreSQL | Nilai `DB_USER` dan `DB_PASSWORD`; dipakai PHP/alat import untuk mengakses database. |
-| Akun Owner aplikasi | Login web, POS dan pesanan, dashboard, seluruh modul manajemen, laporan/CSV, serta reset password pengguna. |
+| Jenis akun          | Fungsi                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Akun PostgreSQL     | Nilai `DB_USER` dan `DB_PASSWORD`; dipakai PHP/alat import untuk mengakses database.                                                   |
+| Akun Owner aplikasi | Login web, POS dan pesanan, dashboard, seluruh modul manajemen, laporan/CSV, serta reset password pengguna.                            |
 | Akun Kasir aplikasi | Login web, POS, serta baca/edit/cancel/checkout pesanan miliknya sesuai status. Tidak dapat membuka modul owner atau draft kasir lain. |
 
 Contoh username dalam SQL bawaan yang dapat digunakan pada konfigurasi akun default:
@@ -272,36 +272,36 @@ Jika draft berubah pada tab lain, server menolak versi lama. Muat ulang draft da
 
 ### Modul owner
 
-| Halaman | Operasi yang tersedia dan batasnya |
-|---|---|
-| `/dashboard` | Ringkasan PAID, jumlah transaksi/item, biaya, menu terjual, grafik aktual, transaksi terbaru dan stok perlu perhatian. Periode hari ini/7/30 hari atau tanggal; indikator stok menunjukkan saldo terkini. |
-| `/menu` | Tambah, baca/cari, edit nama/harga/status, dan hapus bila belum direferensikan serta lolos FK. Menu yang sudah pernah dipesan **dinonaktifkan**, bukan dihapus. Harga baru tidak mengubah snapshot order lama. |
-| `/bahan` | Tambah/edit bahan dan stok minimum, baca saldo/ledger, hapus jika tidak dipakai resep/ledger. Bahan baru bersaldo nol. RESTOCK menambah saldo; PENYESUAIAN menetapkan saldo akhir hasil opname. Alasan wajib. Stok minimum hanya penanda, bukan saldo awal. Satuan bersejarah tidak bebas diubah. |
-| `/resep` | Pilih menu, tambah/hapus baris bahan dan simpan komposisi atomik. Takaran harus positif dan bahan tidak duplikat. Checkout menu tanpa resep diblokir. |
-| `/pengeluaran` | Tambah, baca/cari, edit dan hapus biaya dengan konfirmasi/audit. Total mengikuti rentang tanggal; daftar catatan menggunakan pencarian dan pagination tersendiri. |
-| `/karyawan` | Tambah, baca/cari, edit dan hapus aman. Karyawan dengan riwayat gaji **dinonaktifkan**, bukan dihapus permanen. |
-| `/gaji` | Tambah, baca/cari, edit nominal/tanggal pembayaran dan hapus entri simulasi. Key adalah pasangan karyawan dan periode; periode wajib tanggal 1. Edit tidak mengganti pasangan key tersebut. |
-| `/laporan` | Filter tanggal, omzet PAID, CASH/QRIS, menu terjual, penjualan per kasir, biaya, gaji dan estimasi bahan. Tombol ekspor mengunduh CSV sesuai periode. |
-| `/pengguna` | **Daftar akun/peran/status dan reset password saja**, bukan CRUD akun penuh. Reset oleh owner memerlukan password baru minimal 12 karakter dan konfirmasi. |
+| Halaman        | Operasi yang tersedia dan batasnya                                                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dashboard`   | Ringkasan PAID, jumlah transaksi/item, biaya, menu terjual, grafik aktual, transaksi terbaru dan stok perlu perhatian. Periode hari ini/7/30 hari atau tanggal; indikator stok menunjukkan saldo terkini.                                                                                         |
+| `/menu`        | Tambah, baca/cari, edit nama/harga/status, dan hapus bila belum direferensikan serta lolos FK. Menu yang sudah pernah dipesan **dinonaktifkan**, bukan dihapus. Harga baru tidak mengubah snapshot order lama.                                                                                    |
+| `/bahan`       | Tambah/edit bahan dan stok minimum, baca saldo/ledger, hapus jika tidak dipakai resep/ledger. Bahan baru bersaldo nol. RESTOCK menambah saldo; PENYESUAIAN menetapkan saldo akhir hasil opname. Alasan wajib. Stok minimum hanya penanda, bukan saldo awal. Satuan bersejarah tidak bebas diubah. |
+| `/resep`       | Pilih menu, tambah/hapus baris bahan dan simpan komposisi atomik. Takaran harus positif dan bahan tidak duplikat. Checkout menu tanpa resep diblokir.                                                                                                                                             |
+| `/pengeluaran` | Tambah, baca/cari, edit dan hapus biaya dengan konfirmasi/audit. Total mengikuti rentang tanggal; daftar catatan menggunakan pencarian dan pagination tersendiri.                                                                                                                                 |
+| `/karyawan`    | Tambah, baca/cari, edit dan hapus aman. Karyawan dengan riwayat gaji **dinonaktifkan**, bukan dihapus permanen.                                                                                                                                                                                   |
+| `/gaji`        | Tambah, baca/cari, edit nominal/tanggal pembayaran dan hapus entri simulasi. Key adalah pasangan karyawan dan periode; periode wajib tanggal 1. Edit tidak mengganti pasangan key tersebut.                                                                                                       |
+| `/laporan`     | Filter tanggal, omzet PAID, CASH/QRIS, menu terjual, penjualan per kasir, biaya, gaji dan estimasi bahan. Tombol ekspor mengunduh CSV sesuai periode.                                                                                                                                             |
+| `/pengguna`    | **Daftar akun/peran/status dan reset password saja**, bukan CRUD akun penuh. Reset oleh owner memerlukan password baru minimal 12 karakter dan konfirmasi.                                                                                                                                        |
 
 Gunakan mutasi stok melalui aplikasi agar perubahan memiliki ledger. Estimasi pemakaian bahan historis pada laporan memakai **resep saat ini**, sedangkan ledger mencatat mutasi aktual sejak operasional aplikasi. Gaji mengikuti bulan periode, bukan selalu tanggal pembayaran. **Omzet dikurangi pengeluaran belum dapat disebut laba**, karena HPP belum dihitung.
 
 ## Troubleshooting
 
-| Kendala | Langkah pemeriksaan |
-|---|---|
-| `could not find driver` / pdo_pgsql tidak tersedia | Periksa `php -m`. Pasang/aktifkan extension PostgreSQL untuk versi PHP CLI yang benar, lalu mulai ulang proses PHP. `mbstring` juga harus tersedia. |
-| Koneksi PostgreSQL gagal | Periksa host, port, nama DB, akun, password, layanan PostgreSQL dan kebijakan autentikasinya. Jalankan `php app/console.php db:check`. Jangan membagikan isi `.env` atau DSN yang mengandung secret. |
-| Tabel tidak ditemukan / bukan 15 tabel | Pastikan import dilakukan pada DB yang sama dengan `DB_NAME`, dengan schema `teh_sari`. Jangan mengubah schema ke public atau mengimpor ulang ke DB berisi data untuk mencoba memperbaikinya. |
-| `permission denied` pada schema/tabel/sequence | Gunakan akun pengimpor atau minta pemilik objek memberikan izin yang sesuai pada role existing, seperti contoh di atas. Menjadikan akun superuser bukan langkah perbaikan runtime yang diperlukan. |
-| Import menyebut objek sudah ada | Database/schema tujuan kemungkinan tidak kosong atau import sebelumnya terhenti. Backup dan periksa isinya; gunakan database kosong terpisah, bukan perintah penghapusan otomatis. |
-| Port 8000 sudah dipakai | Hentikan server demo yang Anda miliki atau pilih port lain. Ubah angka pada `php -S` dan sesuaikan `APP_URL`; `DB_PORT` adalah port PostgreSQL, bukan port web. |
-| Login gagal setelah import | Pastikan APP_ENV=local, flag demo true dan kedua konfigurasi akun lengkap. Setelah penanda pertama tersimpan, perubahan `.env` diabaikan sampai `demo:reinitialize --confirm` dijalankan secara sengaja. DB_USER bukan username login web. Jika percobaan gagal berulang, tunggu cooldown login. |
-| Session/CSRF kedaluwarsa atau kembali ke login | Pakai host yang konsisten, izinkan cookie dan login kembali setelah timeout. Untuk demo HTTP, gunakan APP_URL berawalan HTTP; pengaturan HTTPS mengaktifkan cookie Secure. Muat ulang form sebelum mencoba lagi. |
-| Direktori runtime tidak bisa dibuat/ditulis | Jalankan PHP dengan akun OS yang mempunyai akses ke temporary sistem. Direktori aplikasi harus privat; jangan membuka izinnya menjadi 777 atau menaruh session/kredensial di public. |
-| CSS/JS 404 atau tampilan tidak interaktif | Jalankan perintah dari root clean dengan `-t public public/router.php`. Buka URL root, bukan menambahkan nama folder atau public pada URL. Pastikan `public/assets/` lengkap, JavaScript aktif, lalu muat ulang cache browser. |
-| Dashboard/laporan kosong | Periksa rentang tanggal. Transaksi pada dump ini mencakup **1 November–1 Desember 2026**. Hari ini mengikuti waktu server; draft/canceled tidak masuk omzet. |
-| Checkout stok/resep ditolak | Owner melengkapi resep atau mencatat restock/opname, kemudian kasir meninjau draft dan mengulangi checkout. Jangan mengubah stok langsung lewat SQL untuk melewati ledger. |
+| Kendala                                            | Langkah pemeriksaan                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `could not find driver` / pdo_pgsql tidak tersedia | Periksa `php -m`. Pasang/aktifkan extension PostgreSQL untuk versi PHP CLI yang benar, lalu mulai ulang proses PHP. `mbstring` juga harus tersedia.                                                                                                                                              |
+| Koneksi PostgreSQL gagal                           | Periksa host, port, nama DB, akun, password, layanan PostgreSQL dan kebijakan autentikasinya. Jalankan `php app/console.php db:check`. Jangan membagikan isi `.env` atau DSN yang mengandung secret.                                                                                             |
+| Tabel tidak ditemukan / bukan 15 tabel             | Pastikan import dilakukan pada DB yang sama dengan `DB_NAME`, dengan schema `teh_sari`. Jangan mengubah schema ke public atau mengimpor ulang ke DB berisi data untuk mencoba memperbaikinya.                                                                                                    |
+| `permission denied` pada schema/tabel/sequence     | Gunakan akun pengimpor atau minta pemilik objek memberikan izin yang sesuai pada role existing, seperti contoh di atas. Menjadikan akun superuser bukan langkah perbaikan runtime yang diperlukan.                                                                                               |
+| Import menyebut objek sudah ada                    | Database/schema tujuan kemungkinan tidak kosong atau import sebelumnya terhenti. Backup dan periksa isinya; gunakan database kosong terpisah, bukan perintah penghapusan otomatis.                                                                                                               |
+| Port 8000 sudah dipakai                            | Hentikan server demo yang Anda miliki atau pilih port lain. Ubah angka pada `php -S` dan sesuaikan `APP_URL`; `DB_PORT` adalah port PostgreSQL, bukan port web.                                                                                                                                  |
+| Login gagal setelah import                         | Pastikan APP_ENV=local, flag demo true dan kedua konfigurasi akun lengkap. Setelah penanda pertama tersimpan, perubahan `.env` diabaikan sampai `demo:reinitialize --confirm` dijalankan secara sengaja. DB_USER bukan username login web. Jika percobaan gagal berulang, tunggu cooldown login. |
+| Session/CSRF kedaluwarsa atau kembali ke login     | Pakai host yang konsisten, izinkan cookie dan login kembali setelah timeout. Untuk demo HTTP, gunakan APP_URL berawalan HTTP; pengaturan HTTPS mengaktifkan cookie Secure. Muat ulang form sebelum mencoba lagi.                                                                                 |
+| Direktori runtime tidak bisa dibuat/ditulis        | Jalankan PHP dengan akun OS yang mempunyai akses ke temporary sistem. Direktori aplikasi harus privat; jangan membuka izinnya menjadi 777 atau menaruh session/kredensial di public.                                                                                                             |
+| CSS/JS 404 atau tampilan tidak interaktif          | Jalankan perintah dari root clean dengan `-t public public/router.php`. Buka URL root, bukan menambahkan nama folder atau public pada URL. Pastikan `public/assets/` lengkap, JavaScript aktif, lalu muat ulang cache browser.                                                                   |
+| Dashboard/laporan kosong                           | Periksa rentang tanggal. Transaksi pada dump ini mencakup **1 November–1 Desember 2026**. Hari ini mengikuti waktu server; draft/canceled tidak masuk omzet.                                                                                                                                     |
+| Checkout stok/resep ditolak                        | Owner melengkapi resep atau mencatat restock/opname, kemudian kasir meninjau draft dan mengulangi checkout. Jangan mengubah stok langsung lewat SQL untuk melewati ledger.                                                                                                                       |
 
 ## Keamanan, batasan, dan status verifikasi
 
